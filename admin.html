@@ -76,7 +76,7 @@ const db=supabase.createClient('https://kecmwlqoizzrysjoxdiw.supabase.co','eyJhb
 const $=i=>document.getElementById(i),ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t,e){const m=$('ms');m.textContent=t;m.className='msg'+(e?' e':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,e?6000:3000)}
-const err=e=>e.code==='23505'?'Kode atau nama itu sudah dipakai data lain. Ganti dengan yang belum dipakai.':e.code==='23503'?'Data ini masih dipakai di jadwal/klasemen. Ubah atau hapus data yang memakainya dulu.':(e.message||'Terjadi kesalahan');
+const err=e=>e.code==='23505'?'Kode atau nama itu sudah dipakai data lain. Ganti dengan yang belum dipakai.':e.code==='23503'?'Data ini masih dipakai di jadwal/klasemen. Ubah atau hapus data yang memakainya dulu.':e.code==='23502'?'Ada kolom wajib yang kosong (misalnya Kode, Nama, atau Judul). Isi dulu lalu simpan lagi.':(e.message||'Terjadi kesalahan');
 const ok=(r,m)=>{if(r.error){toast('Gagal: '+err(r.error),1);return false}if(m)toast(m);return true};
 // update/hapus: pastikan benar-benar ada baris yang berubah
 async function mut(q,m){const r=await q.select();if(r.error)return ok(r);if(!r.data.length){toast('Gagal: tidak ada data yang berubah. Cek apakah masih login sebagai admin.',1);return false}return ok(r,m)}
