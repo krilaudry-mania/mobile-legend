@@ -95,12 +95,12 @@ tr.q{background:oklch(.55 .22 27 / .08)}.rank{font-family:var(--disp);font-weigh
 @media(prefers-reduced-motion:reduce){.lights{animation:none}html{scroll-behavior:auto}}
 .hero{background:linear-gradient(90deg,oklch(.14 .04 160 / .6) 0%,oklch(.14 .04 160 / .25) 55%,transparent 100%),var(--banner,linear-gradient(#123,#123)) center/cover no-repeat}
 .logo img,.badge .hex img{width:100%;height:100%;object-fit:cover}
-.sponsors{margin-top:32px;border:1px solid var(--border);background:oklch(.19 .05 160 / .85);overflow:hidden;padding:16px 0}
+.sponsors{margin-top:32px;overflow:hidden;padding:16px 0}
 .sponsors .kicker{text-align:center;margin-bottom:12px}
 .track{display:flex;width:max-content;animation:geser 30s linear infinite}.sponsors:hover .track{animation-play-state:paused}
 @keyframes geser{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.sp{display:flex;align-items:center;justify-content:center;gap:10px;width:220px;height:72px;margin-right:16px;padding:10px;border:1px solid var(--border);background:var(--secondary);font-family:var(--disp);font-weight:700;color:var(--gold)}
-.sp img{max-width:100%;max-height:100%;object-fit:contain}
+.sp{display:flex;align-items:center;justify-content:center;height:88px;margin-right:40px;font-family:var(--disp);font-weight:700;color:var(--gold);white-space:nowrap}
+.sp img{height:100%;width:auto;max-width:none;object-fit:contain;display:block}
 .score{font-family:var(--disp);font-weight:700;color:var(--gold);white-space:nowrap;text-align:center}
 .extra{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:12px;color:var(--muted)}
 .live{background:var(--red);color:#fff;padding:1px 8px;font-family:var(--disp);font-weight:700;font-size:11px;animation:tw 1.2s steps(2) infinite}
@@ -108,7 +108,7 @@ tr.q{background:oklch(.55 .22 27 / .08)}.rank{font-family:var(--disp);font-weigh
 .foto{width:96px;height:96px;object-fit:cover;border-radius:50%;margin:12px auto 0;display:block;border:2px solid var(--gold)}.foto.sm{width:40px;height:40px;margin:0}
 #musik{position:fixed;right:16px;bottom:16px;z-index:60;border:1px solid var(--gold);background:var(--card);color:var(--gold);padding:10px 16px;font-family:var(--disp);font-weight:700;cursor:pointer}
 [hidden]{display:none!important}
-@media(max-width:900px){.sp{width:160px;height:60px}}
+@media(max-width:900px){.sp{height:64px;margin-right:28px}}
 @media(prefers-reduced-motion:reduce){.track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;gap:8px 0}.sp.dup{display:none}.live{animation:none}}
 /*BANNER*/
 </style>
