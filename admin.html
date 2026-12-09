@@ -1,80 +1,141 @@
 <!DOCTYPE html>
 <html lang="id"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Admin Panel</title>
+<title>Admin · Turnamen ML SL S3</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oxanium:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--bg:#0b1a14;--card:#122820;--line:#25483a;--fg:#f3f6f1;--mut:#9db5a8;--gold:#e9c46a;--red:#e5484d;color-scheme:dark}
+:root{--bg:oklch(.14 .04 160);--card:oklch(.19 .05 160);--side:oklch(.16 .045 160);--sec:oklch(.25 .07 160);--line:oklch(.3 .06 150);--fg:oklch(.97 .01 90);--mut:oklch(.75 .04 140);--gold:oklch(.86 .13 85);--red:oklch(.62 .22 27);--ok:oklch(.78 .15 160);color-scheme:dark}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif}
-h1,h2{font-family:Oxanium,sans-serif}.w{max-width:1100px;margin:auto;padding:20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-button{padding:8px 14px;border:0;border-radius:8px;background:var(--gold);color:#241c00;font:700 13px Oxanium,sans-serif;cursor:pointer}
-button.t{background:var(--card);color:var(--fg);border:1px solid var(--line)}button.t.on{background:var(--gold);color:#241c00}
-button.r{background:var(--red);color:#fff}button.g{background:transparent;color:var(--fg);border:1px solid var(--line)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+h1,h2,h3,.disp{font-family:Oxanium,sans-serif}[hidden]{display:none!important}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font:700 14px/1.2 Oxanium}.brand small{display:block;color:var(--gold);font-size:11px;font-weight:600}
+.lg{width:36px;height:36px;background:var(--red);clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);display:grid;place-items:center;font-weight:800}
+.grp{margin:14px 10px 6px;color:var(--mut);font-size:12px}
+.side a.n{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--mut);cursor:pointer;font-weight:500}
+.side a.n:hover{background:var(--sec);color:var(--fg)}.side a.n.on{background:var(--red);color:#fff}
+.foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:4px}
+main{min-width:0}.top{display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:oklch(.14 .04 160 / .92);backdrop-filter:blur(8px);z-index:5}
+.top h1{font-size:20px}.top .sp{flex:1}.burger{display:none}
+.wrap{padding:24px 28px 60px;max-width:1000px}
+button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:8px;background:var(--red);color:#fff;font:600 13px Inter;cursor:pointer}
+button.g{background:transparent;color:var(--fg);border:1px solid var(--line)}button.s{background:var(--sec)}button.d{background:transparent;color:oklch(.75 .15 27);border:1px solid oklch(.45 .12 27)}
+button:hover{filter:brightness(1.12)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.ch h3{font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:14px}
 label{font-size:12px;color:var(--mut);display:block}
-input,select,textarea{width:100%;margin-top:3px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
-input[type=checkbox]{width:auto;display:block;margin-top:10px}textarea{min-height:70px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold)}
-.row{display:flex;gap:8px;flex-wrap:wrap}.hint{color:var(--mut);margin-bottom:12px}
-.msg{position:fixed;right:16px;bottom:16px;padding:10px 16px;border-radius:8px;background:#12372f;color:#4fd1a1;z-index:9}.msg.e{background:#4a1a27;color:#ff9db0}
-.login{max-width:360px;margin:12vh auto}[hidden]{display:none!important}
-</style></head><body><div class="w">
-<div id="lv" class="login" hidden><h1 style="margin-bottom:14px">Login admin</h1>
- <div class="card"><label>Email<input id="em" type="email" autocomplete="username"></label><label style="margin-top:10px">Password<input id="pw" type="password" autocomplete="current-password"></label>
- <button id="lg" style="margin-top:14px;width:100%">Masuk</button><p id="le" style="color:#ff9db0;margin-top:10px"></p></div></div>
-<div id="av" hidden>
- <div class="top"><h1>Admin turnamen</h1><div class="row"><a href="index.html" style="color:var(--mut);align-self:center">Lihat website</a><button class="g" id="lo">Keluar</button></div></div>
- <div class="tabs" id="tabs"></div><div id="body"></div>
-</div></div><div id="ms" class="msg" hidden></div>
+input,select,textarea{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
+textarea{min-height:76px;resize:vertical}input[type=checkbox]{width:auto;display:block;margin-top:10px;accent-color:var(--red)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a.n:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.hint{color:var(--mut);margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer}.st b{display:block;font:700 28px Oxanium;color:var(--gold)}.st span{color:var(--mut)}
+.msg{position:fixed;right:16px;bottom:16px;padding:10px 16px;border-radius:8px;background:oklch(.3 .08 160);color:var(--ok);z-index:30;border:1px solid var(--line)}.msg.e{background:oklch(.28 .09 27);color:oklch(.85 .1 27)}
+.login{max-width:360px;margin:12vh auto;padding:0 16px}.ov{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;z-index:20;width:260px;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}.ov.open{display:block;position:fixed;inset:0;background:#000a;z-index:15}.burger{display:inline-flex}.wrap,.top{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a5 5 0 0 0-4-5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6h4a4 4 0 0 1 4 4M8 18h4a4 4 0 0 0 4-4"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+</defs></svg>
+
+<div id="lv" class="login" hidden><h1 style="margin-bottom:16px">Login admin</h1>
+<div class="card"><label>Email<input id="em" type="email" autocomplete="username"></label><label style="margin-top:10px">Password<input id="pw" type="password" autocomplete="current-password"></label>
+<button id="lg" style="margin-top:14px;width:100%;justify-content:center">Masuk</button><p id="le" style="color:oklch(.8 .12 27);margin-top:10px"></p></div></div>
+
+<div class="app" id="av" hidden>
+<aside class="side" id="side"><div class="brand"><span class="lg">SL</span><span>Admin Panel<small>ML SL S3</small></span></div><nav id="nav"></nav>
+<div class="foot"><a class="n" href="index.html" target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;padding:9px 10px;color:var(--mut)"><svg class="ic"><use href="#i-ext"/></svg>Lihat website</a><a class="n" id="lo" tabindex="0" style="display:flex;gap:10px;align-items:center;padding:9px 10px;color:var(--mut);cursor:pointer"><svg class="ic"><use href="#i-out"/></svg>Keluar</a></div></aside>
+<div class="ov" id="ov"></div>
+<main><div class="top"><button class="g burger" id="bg" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 id="ttl"></h1><span class="sp"></span><div id="act" class="row"></div></div><div class="wrap" id="body"></div></main>
+</div><div id="ms" class="msg" hidden></div>
+
 <script>
 const db=supabase.createClient('https://kecmwlqoizzrysjoxdiw.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlY213bHFvaXp6cnlzam94ZGl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwMTMzMzgsImV4cCI6MjEwNDU4OTMzOH0.cXJqTWcu7Si3TZ1rXK78LZYVhlEVJ_h3D2cCg_2ebqg');
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i),ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t,e){const m=$('ms');m.textContent=t;m.className='msg'+(e?' e':'');m.hidden=false;setTimeout(()=>m.hidden=true,3000)}
-// tipe: t teks, n angka, d tanggal-waktu, b centang, s pilihan, x teks panjang
-const T={
- tim:{n:'Tim',o:'urutan',d:{kode:'T1',nama:'Tim baru'},f:[['kode'],['nama'],['logo_url'],['urutan','n']]},
- pertandingan:{n:'Pertandingan',o:'urutan',d:{kode:'M1',babak:'liga'},f:[['kode'],['babak','s',['liga','playoff']],['hari','n'],['tim_a'],['tim_b'],['label_a'],['label_b'],['skor_a','n'],['skor_b','n'],['best_of','n'],['status','s',['belum','live','selesai']],['wasit'],['mode_ban'],['waktu_main','d'],['mvp'],['link_live'],['urutan','n']],
-  hint:'tim_a / tim_b diisi KODE tim. Playoff memakai kode U1, U2, UF, L1, LF, GF. Isi label_a/label_b (mis. "Peringkat 1") bila tim belum ditentukan.'},
- klasemen:{n:'Klasemen',o:'urutan',d:{tim_kode:'T1'},f:[['tim_kode'],['main','n'],['menang','n'],['kalah','n'],['selisih','n'],['poin','n'],['urutan','n']]},
- peraturan:{n:'Peraturan',o:'nomor',d:{isi:'Aturan baru'},f:[['nomor','n'],['isi','x']]},
- hadiah:{n:'Prize pool',o:'urutan',d:{kode:'juara4',judul:'Hadiah baru'},f:[['kode'],['judul'],['nominal'],['penerima'],['gambar_url'],['urutan','n']],hint:'kode berawalan "juara" tampil sebagai kartu juara (juara1, juara2, juara3). Kode lain tampil sebagai award.'},
- sponsor:{n:'Sponsor',o:'urutan',d:{nama:'Sponsor baru'},f:[['nama'],['logo_url'],['link_url'],['aktif','b'],['urutan','n']]}
-};
-const TEKS=['nama','subnama','logo','tag1','tag2','judul1','judul2','deskripsi','jadwal_sub','klasemen_sub','catatan','playoff_sub','peraturan_sub','prize_sub','footer'];
-const SET=['status_pendaftaran','pengumuman','link_live','musik_url','logo_url','banner_url'];
-let cur='pengaturan';
-const loc=v=>{const d=new Date(v);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
-function inp(k,t,o,v){
- if(t==='b')return `<input type="checkbox" data-k="${k}" ${v?'checked':''}>`;
- if(t==='s')return `<select data-k="${k}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
- if(t==='x')return `<textarea data-k="${k}">${esc(v)}</textarea>`;
- if(t==='d')return `<input type="datetime-local" data-k="${k}" value="${v?loc(v):''}">`;
- return `<input type="${t==='n'?'number':'text'}" data-k="${k}" value="${esc(v)}">`}
-function read(el){const o={};el.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;
- o[k]=i.type==='checkbox'?i.checked:i.value===''?null:i.type==='number'?+i.value:i.type==='datetime-local'?new Date(i.value).toISOString():i.value});return o}
-async function show(){
- $('tabs').innerHTML=[['pengaturan','Pengaturan']].concat(Object.entries(T).map(([k,c])=>[k,c.n])).map(([k,n])=>`<button class="t ${k===cur?'on':''}" onclick="cur='${k}';show()">${n}</button>`).join('');
- const b=$('body');b.innerHTML='Memuat…';
- if(cur==='pengaturan'){const{data,error}=await db.from('pengaturan').select('*').eq('id',1).maybeSingle();if(error)return toast(error.message,1);const p=data||{},t=p.teks||{};
-  b.innerHTML=`<div class="card" id="pf"><h2 style="margin-bottom:6px">Pengaturan umum</h2><p class="hint">Kosongkan teks untuk memakai teks bawaan website. Logo, banner, dan musik diisi dengan link gambar/audio (https://…).</p><div class="grid">${SET.map(k=>`<label>${k}${inp(k,k==='pengumuman'?'x':'t',0,p[k])}</label>`).join('')}</div>
-  <h2 style="margin:10px 0">Teks website</h2><div class="grid">${TEKS.map(k=>`<label>${k}${inp('teks.'+k,['deskripsi','jadwal_sub','catatan'].includes(k)?'x':'t',0,t[k])}</label>`).join('')}</div><button onclick="saveSet()">Simpan pengaturan</button></div>`;return}
- const c=T[cur],{data,error}=await db.from(cur).select('*').order(c.o);if(error)return toast(error.message,1);
- b.innerHTML=`${c.hint?`<p class="hint">${c.hint}</p>`:''}<div class="row" style="margin-bottom:12px"><button onclick="add()">+ Tambah ${c.n}</button></div>`+data.map(r=>`<div class="card" data-id="${r.id}"><div class="grid">${c.f.map(([k,t,o])=>`<label>${k}${inp(k,t,o,r[k])}</label>`).join('')}</div><div class="row"><button onclick="save('${r.id}',this)">Simpan</button><button class="r" onclick="del('${r.id}')">Hapus</button></div></div>`).join('')||'<p class="hint">Belum ada data.</p>'}
-async function saveSet(){const o=read($('pf')),teks={},u={};for(const k in o){if(k.startsWith('teks.')){if(o[k]!==null)teks[k.slice(5)]=o[k]}else u[k]=o[k]}
- const{error}=await db.from('pengaturan').update({...u,teks}).eq('id',1);error?toast(error.message,1):toast('Pengaturan disimpan')}
-async function save(id,btn){const{error}=await db.from(cur).update(read(btn.closest('.card'))).eq('id',id);error?toast(error.message,1):toast('Tersimpan')}
-async function add(){const{error}=await db.from(cur).insert(T[cur].d);error?toast(error.message,1):(toast('Ditambahkan'),show())}
-async function del(id){if(!confirm('Hapus data ini?'))return;const{error}=await db.from(cur).delete().eq('id',id);error?toast(error.message,1):(toast('Dihapus'),show())}
+function toast(t,e){const m=$('ms');m.textContent=t;m.className='msg'+(e?' e':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3000)}
+const ok=(r,m)=>r.error?(toast('Gagal: '+r.error.message,1),false):(m&&toast(m),true);
+let tims=[],cur='dash';
+const TEKS=[['nama','Nama turnamen'],['subnama','Sub-nama'],['logo','Teks logo (bila tanpa gambar)'],['tag1','Tag 1'],['tag2','Tag 2'],['judul1','Judul baris 1'],['judul2','Judul baris 2'],['deskripsi','Deskripsi hero','x'],['jadwal_sub','Teks halaman Jadwal','x'],['klasemen_sub','Teks halaman Klasemen','x'],['catatan','Catatan klasemen','x'],['playoff_sub','Teks halaman Playoff','x'],['peraturan_sub','Teks halaman Peraturan','x'],['prize_sub','Teks halaman Prize Pool','x'],['footer','Footer']];
+const SET=[['logo_url','Logo (link gambar)'],['banner_url','Banner (link gambar, kosong = banner bawaan)'],['musik_url','Lagu (link audio)'],['link_live','Link live streaming'],['status_pendaftaran','Status pendaftaran'],['pengumuman','Pengumuman','x']];
+const MF=[['kode','Kode'],['hari','Hari','n'],['tim_a','Tim A','tim'],['tim_b','Tim B','tim'],['label_a','Label A (bila tim belum ada)'],['label_b','Label B'],['skor_a','Skor A','z'],['skor_b','Skor B','z'],['best_of','Best of','n'],['status','Status','s',['belum','live','selesai']],['wasit','Wasit'],['mode_ban','Mode ban'],['waktu_main','Waktu main','d'],['mvp','MVP'],['link_live','Link live'],['urutan','Urutan','z']];
+const mt=r=>`${r.kode} · ${r.tim_a||r.label_a||'TBA'} vs ${r.tim_b||r.label_b||'TBA'}`;
+const C={
+tim:{t:'tim',n:'Tim',i:'users',o:'urutan',def:{kode:'T1',nama:'Tim baru'},tt:r=>r.nama,f:[['kode','Kode'],['nama','Nama tim'],['logo_url','Logo tim (link gambar)'],['urutan','Urutan','z']]},
+liga:{t:'pertandingan',n:'Jadwal Liga',i:'cal',o:'urutan',babak:'liga',def:{kode:'L-1',babak:'liga',hari:1},tt:mt,f:MF},
+playoff:{t:'pertandingan',n:'Playoff',i:'flow',o:'urutan',babak:'playoff',def:{kode:'U1',babak:'playoff',best_of:3},tt:mt,f:MF,hint:'Kode bracket: U1, U2, UF (upper), L1, LF (lower), GF (grand final).'},
+klasemen:{t:'klasemen',n:'Klasemen',i:'table',o:'urutan',def:{tim_kode:tims[0]?.kode||'T1'},tt:r=>r.tim_kode,f:[['tim_kode','Tim','tim'],['main','Main','z'],['menang','Menang','z'],['kalah','Kalah','z'],['selisih','Selisih game','z'],['poin','Poin','z'],['urutan','Urutan (pemecah seri)','z']],hint:'Klasemen tampil urut: poin, selisih, lalu urutan. Atau klik "Hitung otomatis" dari hasil liga yang berstatus selesai.'},
+peraturan:{t:'peraturan',n:'Peraturan',i:'list',o:'nomor',def:{isi:'Aturan baru'},tt:r=>'Aturan '+r.nomor,f:[['nomor','Nomor urut','z'],['isi','Isi peraturan','x']]},
+hadiah:{t:'hadiah',n:'Prize Pool',i:'trophy',o:'urutan',def:{kode:'award',judul:'Hadiah baru'},tt:r=>r.judul,f:[['kode','Kode'],['judul','Judul'],['nominal','Nominal'],['penerima','Penerima'],['gambar_url','Foto (link gambar)'],['urutan','Urutan','z']],hint:'Kode berawalan "juara" (juara1, juara2, juara3) tampil sebagai kartu juara. Kode lain tampil sebagai award.'},
+sponsor:{t:'sponsor',n:'Sponsor',i:'star',o:'urutan',def:{nama:'Sponsor baru',aktif:true},tt:r=>r.nama,f:[['nama','Nama'],['logo_url','Logo (link gambar)'],['link_url','Link tujuan'],['aktif','Tampilkan','b'],['urutan','Urutan','z']]}};
+const MENU=[['dash','Ringkasan','home'],['set','Pengaturan','sliders'],['teks','Teks Website','type'],'Turnamen','tim','liga','playoff','klasemen','Konten','peraturan','hadiah','sponsor'];
+function nav(){$('nav').innerHTML=MENU.map(m=>{if(typeof m==='string'&&!C[m])return`<div class="grp">${m}</div>`;const[id,n,i]=typeof m==='string'?[m,C[m].n,C[m].i]:m;
+return`<a class="n ${id===cur?'on':''}" tabindex="0" onclick="go('${id}')">${ic(i)}${n}</a>`}).join('')}
+function go(id){cur=id;location.hash=id;nav();$('side').classList.remove('open');$('ov').classList.remove('open');view()}
+function field(k,l,t,o,v){const a=`data-k="${k}" data-t="${t||'t'}"`;let i;
+if(t==='b')i=`<input type="checkbox" ${a} ${v?'checked':''}>`;
+else if(t==='s')i=`<select ${a}>${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+else if(t==='tim')i=`<select ${a}><option value="">— kosong —</option>${tims.map(x=>`<option value="${esc(x.kode)}" ${x.kode===v?'selected':''}>${esc(x.kode)} · ${esc(x.nama)}</option>`).join('')}</select>`;
+else if(t==='x')i=`<textarea ${a}>${esc(v)}</textarea>`;
+else if(t==='d'){const d=v?new Date(new Date(v)-new Date(v).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';i=`<input type="datetime-local" ${a} value="${d}">`}
+else i=`<input type="${t==='n'||t==='z'?'number':'text'}" ${a} value="${esc(v)}">`;
+return`<label${t==='x'?' style="grid-column:1/-1"':''}>${l}${i}</label>`}
+function read(el){const o={};el.querySelectorAll('[data-k]').forEach(i=>{const t=i.dataset.t;let v=i.type==='checkbox'?i.checked:i.value;
+if(t!=='b'&&v==='')v=t==='z'?0:null;else if(t==='n'||t==='z')v=+v;else if(t==='d')v=new Date(v).toISOString();o[i.dataset.k]=v});return o}
+async function loadTims(){const r=await db.from('tim').select('kode,nama').order('urutan');tims=r.data||[]}
+async function view(){const b=$('body');$('act').innerHTML='';b.innerHTML='<p class="hint">Memuat…</p>';
+const mi=MENU.find(m=>Array.isArray(m)&&m[0]===cur);$('ttl').textContent=mi?mi[1]:C[cur].n;
+if(cur==='dash'){const ks=['tim','pertandingan','klasemen','peraturan','hadiah','sponsor'],nm={tim:'Tim',pertandingan:'Pertandingan',klasemen:'Baris klasemen',peraturan:'Peraturan',hadiah:'Hadiah',sponsor:'Sponsor'},go_={tim:'tim',pertandingan:'liga',klasemen:'klasemen',peraturan:'peraturan',hadiah:'hadiah',sponsor:'sponsor'};
+const cs=await Promise.all(ks.map(k=>db.from(k).select('*',{count:'exact',head:true})));
+b.innerHTML=`<p class="hint">Selamat datang. Pilih menu di kiri untuk mengubah isi website. Perubahan tampil di website maksimal beberapa detik setelah disimpan.</p><div class="stats">${ks.map((k,i)=>`<div class="st" onclick="go('${go_[k]}')"><b>${cs[i].count??0}</b><span>${nm[k]}</span></div>`).join('')}</div>`;return}
+if(cur==='set'||cur==='teks'){const{data,error}=await db.from('pengaturan').select('*').eq('id',1).maybeSingle();if(error)return ok({error});const p=data||{},t=p.teks||{};
+if(cur==='set')b.innerHTML=`<form class="card" id="f"><div class="grid">${SET.map(([k,l,x])=>field(k,l,x||'t',0,p[k])).join('')}</div><button type="submit">${ic('save')}Simpan pengaturan</button></form>`;
+else b.innerHTML=`<p class="hint">Kosongkan kolom untuk memakai teks bawaan website.</p><form class="card" id="f"><div class="grid">${TEKS.map(([k,l,x])=>field(k,l,x||'t',0,t[k])).join('')}</div><button type="submit">${ic('save')}Simpan teks</button></form>`;
+$('f').onsubmit=async e=>{e.preventDefault();const o=read($('f'));
+const u=cur==='set'?o:{teks:Object.fromEntries(Object.entries(o).filter(([,v])=>v!==null))};
+ok(await db.from('pengaturan').update(u).eq('id',1),'Tersimpan')};return}
+const c=C[cur];await loadTims();
+$('act').innerHTML=`${cur==='klasemen'?`<button class="s" onclick="hitung()">${ic('calc')}Hitung otomatis</button>`:''}<button onclick="add()">${ic('plus')}Tambah</button>`;
+let q=db.from(c.t).select('*').order(c.o);if(c.babak)q=q.eq('babak',c.babak);const{data,error}=await q;if(error)return ok({error});
+b.innerHTML=(c.hint?`<p class="hint">${c.hint}</p>`:'')+(data.map(r=>`<div class="card" data-id="${r.id}"><div class="ch"><h3>${esc(c.tt(r))}</h3><div class="row"><button onclick="save('${r.id}',this)">${ic('save')}Simpan</button><button class="d" onclick="del('${r.id}')">${ic('trash')}Hapus</button></div></div><div class="grid">${c.f.map(([k,l,t,o])=>field(k,l,t,o,r[k])).join('')}</div></div>`).join('')||'<p class="hint">Belum ada data. Klik Tambah.</p>')}
+async function add(){ok(await db.from(C[cur].t).insert(C[cur].def),'Ditambahkan')&&view()}
+async function save(id,btn){const r=await db.from(C[cur].t).update(read(btn.closest('.card'))).eq('id',id);ok(r,'Tersimpan')&&cur==='tim'&&loadTims()}
+async function del(id){if(!confirm('Hapus data ini?'))return;ok(await db.from(C[cur].t).delete().eq('id',id),'Dihapus')&&view()}
+async function hitung(){if(!confirm('Klasemen akan dihitung ulang dari pertandingan liga berstatus "selesai" dan menimpa data klasemen saat ini. Lanjut?'))return;
+const[a,m]=await Promise.all([db.from('tim').select('kode').order('urutan'),db.from('pertandingan').select('*').eq('babak','liga').eq('status','selesai')]);
+if(a.error||m.error)return ok(a.error?a:m);
+const s={};a.data.forEach((x,i)=>s[x.kode]={tim_kode:x.kode,main:0,menang:0,kalah:0,selisih:0,poin:0,urutan:i+1});
+m.data.forEach(x=>{const p=s[x.tim_a],q=s[x.tim_b];if(!p||!q)return;p.main++;q.main++;p.selisih+=x.skor_a-x.skor_b;q.selisih+=x.skor_b-x.skor_a;
+if(x.skor_a>x.skor_b){p.menang++;q.kalah++;p.poin+=3}else if(x.skor_b>x.skor_a){q.menang++;p.kalah++;q.poin+=3}});
+if(!ok(await db.from('klasemen').delete().neq('id','00000000-0000-0000-0000-000000000000')))return;
+ok(await db.from('klasemen').insert(Object.values(s)),'Klasemen dihitung ulang')&&view()}
 async function boot(){const{data:{session}}=await db.auth.getSession();if(!session)return login();
- const{data:a}=await db.rpc('is_admin');if(!a){await db.auth.signOut();return login('Akun ini bukan admin.')}
- $('lv').hidden=true;$('av').hidden=false;show()}
+const{data:a}=await db.rpc('is_admin');if(!a){await db.auth.signOut();return login('Akun ini bukan admin.')}
+$('lv').hidden=true;$('av').hidden=false;const h=location.hash.slice(1);cur=(h==='dash'||h==='set'||h==='teks'||C[h])?h:'dash';nav();view()}
 function login(m){$('av').hidden=true;$('lv').hidden=false;$('le').textContent=m||''}
 $('lg').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});error?login('Email atau password salah.'):boot()};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('lg').click()};
 $('lo').onclick=async()=>{await db.auth.signOut();login()};
+$('bg').onclick=()=>{$('side').classList.add('open');$('ov').classList.add('open')};$('ov').onclick=()=>{$('side').classList.remove('open');$('ov').classList.remove('open')};
 boot();
 </script></body></html>
